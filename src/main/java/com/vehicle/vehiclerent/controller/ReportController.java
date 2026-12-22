@@ -1,0 +1,12 @@
+package com.vehicle.vehiclerent.controller;
+import com.vehicle.vehiclerent.dto.*;import com.vehicle.vehiclerent.service.ReportService;import org.springframework.web.bind.annotation.*;import java.time.LocalDate;
+@RestController @RequestMapping("/api/reports")
+public class ReportController {
+ private final ReportService reports;public ReportController(ReportService reports){this.reports=reports;}
+ @GetMapping("/bookings") public ApiResponse<?> bookings(@RequestParam(required=false) Long companyId,@RequestParam(required=false) LocalDate from,@RequestParam(required=false) LocalDate to,@RequestParam(required=false) String status){return ApiResponse.ok("Booking history report",reports.bookingHistory(companyId,from,to,status));}
+ @GetMapping("/trips") public ApiResponse<?> trips(@RequestParam(required=false) Long companyId,@RequestParam(required=false) LocalDate from,@RequestParam(required=false) LocalDate to,@RequestParam(required=false) Long vehicleId,@RequestParam(required=false) Long driverId){return ApiResponse.ok("Trip history report",reports.tripHistory(companyId,from,to,vehicleId,driverId));}
+ @GetMapping("/vehicle-mileage") public ApiResponse<?> mileage(@RequestParam(required=false) Long companyId,@RequestParam(required=false) LocalDate from,@RequestParam(required=false) LocalDate to,@RequestParam(required=false) Long vehicleId){return ApiResponse.ok("Vehicle mileage report",reports.mileage(companyId,from,to,vehicleId));}
+ @GetMapping("/vehicle-utilization") public ApiResponse<?> utilization(@RequestParam(required=false) Long companyId,@RequestParam(required=false) LocalDate from,@RequestParam(required=false) LocalDate to){return ApiResponse.ok("Vehicle utilization report",reports.utilization(companyId,from,to));}
+ @GetMapping("/driver-performance") public ApiResponse<?> performance(@RequestParam(required=false) Long companyId,@RequestParam(required=false) LocalDate from,@RequestParam(required=false) LocalDate to,@RequestParam(required=false) Long driverId){return ApiResponse.ok("Driver performance report",reports.driverPerformance(companyId,from,to,driverId));}
+ @GetMapping("/booking-status-summary") public ApiResponse<?> summary(@RequestParam(required=false) Long companyId,@RequestParam(required=false) LocalDate from,@RequestParam(required=false) LocalDate to){return ApiResponse.ok("Booking status summary",reports.bookingStatusSummary(companyId,from,to));}
+}

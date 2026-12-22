@@ -1,0 +1,6 @@
+import type { ReactNode } from 'react';
+import type { Row } from '../types/api';
+function value(row: Row,key: string) { const v = row[key]; if (v == null || v === '') return '—'; if (typeof v === 'string' && /status|decision/i.test(key)) return <span className={`status-pill ${v.toLowerCase()}`}>{v.replaceAll('_',' ')}</span>; if (typeof v === 'string' && /date|at|departure|return/i.test(key)) { const d=new Date(v); return Number.isNaN(d.getTime())?v:d.toLocaleString([], {dateStyle:'medium',timeStyle:v.includes('T')?'short':undefined}); } if (typeof v === 'boolean') return v?'Active':'Inactive'; return String(v); }
+export function DataTable({ rows, columns, actions, empty }: { rows: Row[]; columns: {key:string;label:string}[]; actions?: (row: Row)=>ReactNode; empty: string }) {
+ return <div className="table-responsive"><table className="table align-middle data-table"><thead><tr>{columns.map(c=><th key={c.key}>{c.label}</th>)}{actions&&<th className="text-end">Actions</th>}</tr></thead><tbody>{rows.map((row,i)=><tr key={String(row.id??i)}>{columns.map(c=><td key={c.key}>{value(row,c.key)}</td>)}{actions&&<td className="text-end text-nowrap">{actions(row)}</td>}</tr>)}</tbody></table>{rows.length===0&&<div className="empty-state"><span className="empty-icon"><i className="bi bi-inbox"/></span><strong>Nothing to show yet</strong><p>{empty}</p></div>}</div>;
+}

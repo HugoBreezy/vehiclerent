@@ -1,0 +1,24 @@
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { navItems, roleAccess } from '../routes/access';
+import { useAuth } from '../contexts/AuthContext';
+import { useEffect, useState } from 'react';
+import { notificationApi } from '../api/services';
+export function AppLayout() {
+  const { user, logout } = useAuth(); const navigate = useNavigate(); const location = useLocation(); const [unread, setUnread] = useState(0);
+  useEffect(() => { if (user?.companyId) notificationApi.list(true).then(rows => setUnread(rows.length)).catch(() => setUnread(0)); else setUnread(0); }, [user, location.pathname]);
+  const [forbidden,setForbidden] = useState(false);
+  useEffect(()=>{const show=()=>setForbidden(true);window.addEventListener('vehiclerent:forbidden',show);return()=>window.removeEventListener('vehiclerent:forbidden',show);},[]);
+  useEffect(()=>{setForbidden(false);},[location.pathname]);
+  const visible = navItems.filter(item => user && roleAccess[item.key].includes(user.role));
+  const title = visible.find(item => item.path === location.pathname)?.label ?? 'VehicleRent';
+  return <div className="app-shell">
+    <aside className="sidebar d-none d-lg-flex flex-column">
+      <NavLink to="/" className="brand"><span className="brand-mark"><i className="bi bi-speedometer2" /></span><span>Vehicle<span className="brand-light">Rent</span><small>FLEET OPERATIONS</small></span></NavLink>
+      <div className="sidebar-label">WORKSPACE</div><nav className="side-nav">{visible.map(item => <NavLink key={item.key} to={item.path} end={item.path === '/'} className={({isActive}) => `side-link ${isActive ? 'active' : ''}`}><i className={`bi ${item.icon}`} /><span>{item.label}</span>{item.key === 'notifications' && unread > 0 && <b className="nav-badge">{unread}</b>}</NavLink>)}</nav>
+      <div className="sidebar-bottom"><div className="support-card"><i className="bi bi-life-preserver"/><strong>Need a hand?</strong><span>Keep your fleet moving smoothly.</span></div><div className="sidebar-version">VehicleRent <span>v1.0</span></div></div>
+    </aside>
+    <div className="main-column"><header className="topbar"><div className="d-flex align-items-center gap-3"><button className="mobile-menu d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#mobileNav" aria-label="Open navigation"><i className="bi bi-list" /></button><div><div className="eyebrow">FLEET MANAGEMENT / <span>{title.toUpperCase()}</span></div><h1>{title}</h1></div></div><div className="top-actions">{user&&roleAccess.notifications.includes(user.role)&&<NavLink to="/notifications" className="icon-button position-relative" aria-label="Notifications"><i className="bi bi-bell" />{unread > 0 && <span className="notification-dot" />}</NavLink>}<div className="dropdown"><button className="profile-button dropdown-toggle" data-bs-toggle="dropdown"><span className="avatar">{user?.fullName?.split(' ').map(x=>x[0]).slice(0,2).join('')}</span><span className="profile-meta"><strong>{user?.fullName}</strong><small>{user?.role?.replaceAll('_',' ')}</small></span></button><ul className="dropdown-menu dropdown-menu-end shadow border-0"><li><span className="dropdown-item-text small text-secondary">{user?.email}</span></li><li><hr className="dropdown-divider" /></li><li><button className="dropdown-item" onClick={() => navigate('/profile')}><i className="bi bi-person me-2"/>My profile</button></li><li><button className="dropdown-item text-danger" onClick={async()=>{await logout();navigate('/login');}}><i className="bi bi-box-arrow-right me-2"/>Sign out</button></li></ul></div></div></header>
+    <div className="offcanvas offcanvas-start mobile-offcanvas" tabIndex={-1} id="mobileNav"><div className="offcanvas-header"><span className="brand"><span className="brand-mark"><i className="bi bi-speedometer2" /></span><span>Vehicle<span className="brand-light">Rent</span></span></span><button className="btn-close" data-bs-dismiss="offcanvas"/></div><div className="offcanvas-body"><nav className="side-nav">{visible.map(item=><NavLink key={item.key} to={item.path} end={item.path==='/'} data-bs-dismiss="offcanvas" className={({isActive})=>`side-link ${isActive?'active':''}`}><i className={`bi ${item.icon}`}/>{item.label}</NavLink>)}</nav></div></div>
+    <main className="content">{forbidden&&<div className="alert alert-warning forbidden-alert" role="alert"><i className="bi bi-shield-exclamation me-2"/>You don’t have permission to perform that action.<button className="btn-close ms-auto" onClick={()=>setForbidden(false)} aria-label="Dismiss"/></div>}<Outlet /></main><footer className="app-footer"><span>© {new Date().getFullYear()} VehicleRent Operations</span><span><i className="bi bi-circle-fill text-success me-2"/>All systems operational</span></footer></div>
+  </div>;
+}
